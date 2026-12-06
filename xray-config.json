@@ -1,18 +1,26 @@
 {
-  "log": { "loglevel": "warning" },
+  "log": { "loglevel": "debug" },
   "inbounds": [
     {
       "tag": "http-in",
       "listen": "127.0.0.1",
       "port": 10809,
-      "protocol": "http"
+      "protocol": "http",
+      "sniffing": {
+        "enabled": true,
+        "destOverride": ["http", "tls"]
+      }
     },
     {
       "tag": "socks-in",
       "listen": "127.0.0.1",
       "port": 10808,
       "protocol": "socks",
-      "settings": { "auth": "noauth", "udp": true }
+      "settings": { "auth": "noauth", "udp": true },
+      "sniffing": {
+        "enabled": true,
+        "destOverride": ["http", "tls"]
+      }
     }
   ],
   "outbounds": [
@@ -22,13 +30,14 @@
       "settings": {
         "vnext": [
           {
-            "address": "104.25.246.54",
+            "address": "etd.lz01.de5.net",
             "port": 2096,
             "users": [
               {
                 "id": "8967d51b-c175-4c48-83a1-33cdd9caa2e8",
                 "encryption": "none",
-                "flow": ""
+                "flow": "",
+                "level": 0
               }
             ]
           }
@@ -40,13 +49,15 @@
         "tlsSettings": {
           "serverName": "etd.lz01.de5.net",
           "fingerprint": "chrome",
-          "allowInsecure": false
+          "allowInsecure": false,
+          "alpn": ["http/1.1"]
         },
         "wsSettings": {
           "path": "/",
           "headers": { "Host": "etd.lz01.de5.net" }
         }
-      }
+      },
+      "mux": { "enabled": false }
     },
     {
       "tag": "direct",
