@@ -29,6 +29,24 @@ COPY --from=builder /source-code/server ./server
 COPY --from=builder /source-code/public ./public
 COPY --from=builder /source-code/config.js /source-code/index.js /source-code/package.json ./
 
+# ---- xray (用于走香港节点出站，绕过国内音源地域风控) ----
+ARG XRAY_VERSION=25.9.11
+RUN apk add --no-cache wget unzip netcat-openbsd \
+  && wget -q -O /tmp/xray.zip \
+     "https://github.com/XTLS/Xray-core/releases/download/v${XRAY_VERSION}/Xray-linux-64.zip" \
+  && unzip -q /tmp/xray.zip -d /tmp/xray \
+  && install -m 755 /tmp/xray/xray /usr/local/bin/xray \
+  && rm -rf /tmp/xray /tmp/xray.zip \
+  && xray version | head -n 1
+
+COPY xray-config.json /etc/xray/config.json
+COPY start.sh /server/start.sh
+RUN chmod +x /server/start.sh
+
+# 默认开启 xray 出站
+ENV ENABLE_XRAY='true'
+ENV XRAY_CONFIG='/etc/xray/config.json'
+
 VOLUME /server/data
 ENV DATA_PATH='/server/data'
 ENV LOG_PATH='/server/data/logs'
@@ -55,4 +73,4 @@ ENV BIND_IP='0.0.0.0'
 # ENV PLAYER_ENABLE_AUTH 'true'
 # ENV PLAYER_PASSWORD '123.456'
 
-CMD [ "node", "index.js" ]
+CMD [ "/server/start.sh" ]
